@@ -118,3 +118,14 @@
 		@apply bg-background text-foreground;
 	}
 }
+
+/* Native number spinners differ in size and visibility per browser (Safari clips the value). */
+@utility no-native-spinner {
+	appearance: textfield;
+
+	&::-webkit-inner-spin-button,
+	&::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+}

@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BingoBoard } from "./components/BingoBoard";
@@ -100,16 +101,43 @@ function App() {
 							<h1 className="">Roleta de Bingo</h1>
 							<div className="flex gap-1">
 								<span>1-</span>
-								<Input
-									className="w-17 h-11 p-1 show-arrows text-4xl! pr-0 text-center"
-									type="number"
-									placeholder="number"
-									disabled={drawnNumbers.size > 0}
-									min={1}
-									max={90}
-									value={maxNumber}
-									onChange={(e) => handleMaxNumber(+e.target.value)}
-								/>
+								<div className="relative">
+									<Input
+										className="no-native-spinner w-20 h-11 p-1 pr-7 text-4xl! text-center"
+										type="number"
+										placeholder="number"
+										disabled={drawnNumbers.size > 0}
+										min={1}
+										max={90}
+										value={maxNumber}
+										onChange={(e) => handleMaxNumber(+e.target.value)}
+									/>
+									{/* Mouse/touch only: the keyboard already steps the input with the arrow keys. */}
+									<div className="absolute inset-y-px right-px flex w-6 flex-col">
+										<button
+											type="button"
+											tabIndex={-1}
+											aria-label="Aumentar número máximo"
+											className="flex flex-1 items-center justify-center disabled:opacity-50"
+											disabled={drawnNumbers.size > 0 || maxNumber >= 90}
+											onMouseDown={(e) => e.preventDefault()}
+											onClick={() => handleMaxNumber(maxNumber + 1)}
+										>
+											<ChevronUp className="size-4" />
+										</button>
+										<button
+											type="button"
+											tabIndex={-1}
+											aria-label="Diminuir número máximo"
+											className="flex flex-1 items-center justify-center disabled:opacity-50"
+											disabled={drawnNumbers.size > 0 || maxNumber <= 1}
+											onMouseDown={(e) => e.preventDefault()}
+											onClick={() => handleMaxNumber(maxNumber - 1)}
+										>
+											<ChevronDown className="size-4" />
+										</button>
+									</div>
+								</div>
 							</div>
 						</div>
 						<span className="text-muted-foreground text-center">
