@@ -33,6 +33,7 @@ export function BingoBoard({ maxNumber, position, drawnNumbers }: IbingoBoard) {
 				<div key={`left-${row}`} className="flex gap-2 lg:gap-4 justify-center">
 					{boardRange.map((col) => {
 						const num = row * 10 + col;
+						if (num > maxNumber) return null;
 						const isDrawn = drawnNumbers.has(num);
 						return (
 							<div

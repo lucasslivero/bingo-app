@@ -25,18 +25,27 @@ echo -e "${GREEN}Distribution: $DISTRIBUTION_ID${NC}"
 
 # Build the application
 echo -e "${BLUE}Building Vite application...${NC}"
-npm run build
+pnpm build
 
 if [ ! -d "dist" ]; then
     echo -e "${RED}Error: dist directory not found. Build failed.${NC}"
     exit 1
 fi
 
-# Sync files to S3
-echo -e "${BLUE}Syncing files to S3...${NC}"
-aws s3 sync dist/ s3://$BUCKET_NAME \
+# Sync hashed build assets (dist/assets) with long-lived immutable cache
+echo -e "${BLUE}Syncing hashed assets to S3...${NC}"
+aws s3 sync dist/assets s3://$BUCKET_NAME/assets \
     --delete \
     --cache-control "public, max-age=31536000, immutable" \
+    --exclude "*.map"
+
+# Sync un-hashed files copied from public/ (video, images, logo) with revalidation,
+# since their names don't change when their content does
+echo -e "${BLUE}Syncing public files to S3...${NC}"
+aws s3 sync dist/ s3://$BUCKET_NAME \
+    --delete \
+    --cache-control "public, max-age=0, must-revalidate" \
+    --exclude "assets/*" \
     --exclude "index.html" \
     --exclude "*.map"
 
@@ -68,6 +77,6 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 fi
 
 # Get website URL
-WEBSITE_URL=$(terraform output -raw website_url)
+WEBSITE_URL=$(terraform -chdir=$TERRAFORM_DIR output -raw website_url)
 echo -e "${GREEN}✓ Deployment successful!${NC}"
 echo -e "${GREEN}Website URL: $WEBSITE_URL${NC}"

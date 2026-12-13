@@ -1,12 +1,5 @@
 import { AnimatePresence } from "motion/react";
-import {
-	type Dispatch,
-	type SetStateAction,
-	memo,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+import { type Dispatch, memo, type SetStateAction, useEffect, useRef, useState } from "react";
 import { VIDEO_ANIMATION_DURATION } from "@/lib/constants";
 import { cn, speakNumber } from "@/lib/utils";
 import { BingoBall } from "./BingoBall";
@@ -18,17 +11,11 @@ type BingoSpin = {
 	updateDrawnList: (number: number) => void;
 };
 
-function BingoCage({
-	spinning,
-	setSpinning,
-	number,
-	updateDrawnList,
-}: BingoSpin) {
+function BingoCage({ spinning, setSpinning, number, updateDrawnList }: BingoSpin) {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const [showBall, setShowBall] = useState(false);
 
 	async function handleBallAnimationEnd(isExit: boolean) {
-		console.log(isExit)
 		if (isExit) {
 			setSpinning(false);
 		} else {
@@ -38,25 +25,26 @@ function BingoCage({
 	}
 
 	useEffect(() => {
-		async function run() {
-			if (videoRef.current) {
-			videoRef.current.currentTime = 0;
-			if (spinning) {
-				videoRef.current.play();
-				setTimeout(async () => {
-					setShowBall(true);
-					updateDrawnList(number);
-					if (videoRef.current) {
-						videoRef.current.pause();
-					}
-				}, VIDEO_ANIMATION_DURATION);
-			} else {
-				videoRef.current.pause();
-			}
+		const video = videoRef.current;
+		if (!video) return;
+
+		video.currentTime = 0;
+		if (!spinning) {
+			video.pause();
+			return;
 		}
-		}
-		run();
-	}, [spinning, number]);
+
+		video.play().catch(() => {
+			// Autoplay can be blocked; the draw still proceeds without the video.
+		});
+		const timer = setTimeout(() => {
+			setShowBall(true);
+			updateDrawnList(number);
+			videoRef.current?.pause();
+		}, VIDEO_ANIMATION_DURATION);
+
+		return () => clearTimeout(timer);
+	}, [spinning, number, updateDrawnList]);
 
 	return (
 		<div className="relative w-full h-48">

@@ -20,18 +20,40 @@ export function sleep(ms: number = 500) {
 	});
 }
 
+const SPEECH_TIMEOUT = 5000;
+
 export function speakNumber(n: number): Promise<void> {
 	return new Promise((resolve) => {
-		if ("speechSynthesis" in window) {
-			const letter = getLetterForNumber(n);
-			const u1 = new window.SpeechSynthesisUtterance(letter);
-			const u2 = new window.SpeechSynthesisUtterance(`${n}`);
-			u2.onend = () => resolve();
-			u2.onerror = () => resolve();
-			window.speechSynthesis.speak(u1);
-			window.speechSynthesis.speak(u2);
-		} else {
+		if (!("speechSynthesis" in window)) {
 			resolve();
+			return;
 		}
+
+		// Some browsers (notably Chrome) occasionally never fire onend/onerror,
+		// so always resolve after a timeout to avoid blocking the game.
+		let settled = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const finish = () => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			resolve();
+		};
+		timer = setTimeout(finish, SPEECH_TIMEOUT);
+
+		const synth = window.speechSynthesis;
+		synth.cancel();
+
+		const letter = getLetterForNumber(n);
+		if (letter) {
+			const u1 = new SpeechSynthesisUtterance(letter);
+			u1.lang = "pt-BR";
+			synth.speak(u1);
+		}
+		const u2 = new SpeechSynthesisUtterance(`${n}`);
+		u2.lang = "pt-BR";
+		u2.onend = finish;
+		u2.onerror = finish;
+		synth.speak(u2);
 	});
 }

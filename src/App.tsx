@@ -26,7 +26,7 @@ function App() {
 		setDrawnNumbers(new Set());
 	}
 
-	function drawNumber() {
+	const drawNumber = useCallback(() => {
 		if (spinningRef.current) return;
 		if (drawnNumbers.size === maxNumber) {
 			toast.warning("Todos os números já foram sorteados!");
@@ -39,7 +39,7 @@ function App() {
 			n = Math.floor(Math.random() * maxNumber) + 1;
 		} while (drawnNumbers.has(n));
 		setCurrentDraw(n);
-	}
+	}, [drawnNumbers, maxNumber]);
 
 	const updateDrawnList = useCallback((num: number) => {
 		setDrawnNumbers((prev) => {
@@ -58,23 +58,31 @@ function App() {
 	}, []);
 
 	function handleMaxNumber(value: number) {
-		if (value > 0 && value <= 90) {
+		if (Number.isInteger(value) && value > 0 && value <= 90) {
 			setMaxNumber(value);
 		}
 	}
 
 	useEffect(() => {
 		function handleKeyDown(event: KeyboardEvent) {
-			if (event.key === "Enter") {
-				drawNumber();
+			if (event.key !== "Enter" || event.repeat) return;
+			// Let focused controls (inputs, buttons, dialogs) handle Enter themselves.
+			const target = event.target as HTMLElement | null;
+			if (
+				target?.closest(
+					"input, textarea, select, button, a, [role='dialog'], [role='alertdialog'], [contenteditable='true']",
+				)
+			) {
+				return;
 			}
+			drawNumber();
 		}
 
 		window.addEventListener("keydown", handleKeyDown);
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 		};
-	}, []);
+	}, [drawNumber]);
 
 	return (
 		<main className="min-h-screen flex flex-col">
