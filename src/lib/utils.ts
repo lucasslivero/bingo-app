@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { MAX_NUMBER } from "./constants.ts";
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
@@ -10,7 +11,7 @@ export function getLetterForNumber(num: number) {
 	if (num >= 16 && num <= 30) return "I";
 	if (num >= 31 && num <= 45) return "N";
 	if (num >= 46 && num <= 60) return "G";
-	if (num >= 61 && num <= 90) return "O";
+	if (num >= 61 && num <= MAX_NUMBER) return "O";
 	return "";
 }
 

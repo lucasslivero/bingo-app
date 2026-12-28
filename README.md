@@ -4,11 +4,11 @@ A modern and interactive application for drawing bingo numbers, built with React
 
 ## 📋 Features
 
-- **Automatic Draw**: Draws numbers from 1 to 90 without repetition
+- **Automatic Draw**: Draws numbers from 1 to 99 without repetition
 - **Letter Identification**: Displays the corresponding letter (B-I-N-G-O) for each number
 - **Dual Board**: Complete visualization of numbers divided into two columns
 - **Highlighted Numbers**: Drawn numbers are visually highlighted in real-time
-- **Progress Counter**: Track how many numbers have been drawn (X/90)
+- **Progress Counter**: Track how many numbers have been drawn (X/75)
 - **Reset Button**: Restart the game at any time
 
 ## 🎨 Technologies Used
@@ -30,7 +30,7 @@ Traditional bingo divides numbers into 5 groups, each corresponding to a letter 
 | **I** | 16 - 30 |
 | **N** | 31 - 45 |
 | **G** | 46 - 60 |
-| **O** | 61 - 90 |
+| **O** | 61 - 99 |
 
 ## Layout
 
@@ -79,6 +79,24 @@ Adjust the duration in `src/lib/constants.ts`:
 export const SPIN_ANIMATION_DURATION = 2500;
 export const BALL_ENTER_DURATION = 1000;
 export const BALL_EXIT_DURATION = 500;
+```
+
+### Number voice
+
+Numbers are announced with recorded clips in `public/voice/` (`1.mp3` to `99.mp3`), so the voice is the same in every browser. If a clip can't be played, the browser's own voice is used.
+
+To regenerate them with [ElevenLabs](https://elevenlabs.io), add `ELEVENLABS_API_KEY=...` to `.env.local` and run:
+
+```bash
+# List the available voices
+node --env-file=.env.local scripts/generate-voices.mjs --list
+
+# Generate a few test numbers in voice-samples/
+node --env-file=.env.local scripts/generate-voices.mjs --sample <voiceId>
+
+# Generate the missing clips, or replace specific ones
+node --env-file=.env.local scripts/generate-voices.mjs --voice <voiceId>
+node --env-file=.env.local scripts/generate-voices.mjs --voice <voiceId> --only 13,59 --force
 ```
 
 ## 🤝 Contributing

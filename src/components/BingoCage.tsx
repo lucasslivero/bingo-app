@@ -11,7 +11,8 @@ import {
 	useState,
 } from "react";
 import { BALL_ENTER_DURATION, BALL_EXIT_DURATION, SPIN_ANIMATION_DURATION } from "@/lib/constants";
-import { getLetterForNumber, sleep, speakNumber } from "@/lib/utils";
+import { getLetterForNumber, sleep } from "@/lib/utils";
+import { announceNumber, prepareNumber, stopAnnouncement } from "@/lib/voice";
 import { BingoBall } from "./BingoBall";
 import type { CagePhase } from "./BingoCageScene";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -41,6 +42,7 @@ function BingoCage({ spinning, setSpinning, number, updateDrawnList }: BingoSpin
 		let cancelled = false;
 
 		async function draw() {
+			prepareNumber(number);
 			if (audio) {
 				audio.currentTime = 0;
 				audio.play().catch(() => {
@@ -56,7 +58,7 @@ function BingoCage({ spinning, setSpinning, number, updateDrawnList }: BingoSpin
 			await sleep(BALL_ENTER_DURATION);
 			if (cancelled) return;
 
-			await speakNumber(number);
+			await announceNumber(number);
 			if (cancelled) return;
 
 			setDrawPhase("exit");
@@ -69,6 +71,7 @@ function BingoCage({ spinning, setSpinning, number, updateDrawnList }: BingoSpin
 
 		return () => {
 			cancelled = true;
+			stopAnnouncement();
 			audio?.pause();
 			setDrawPhase("spinning");
 		};

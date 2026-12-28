@@ -7,6 +7,7 @@ import { Header } from "./components/Header";
 import { ResetButton } from "./components/ResetButton";
 import { Button } from "./components/ui/Button";
 import { Input } from "./components/ui/Input";
+import { MAX_NUMBER } from "./lib/constants";
 
 function App() {
   const [maxNumber, setMaxNumber] = useState(75);
@@ -59,7 +60,7 @@ function App() {
   }, []);
 
   function handleMaxNumber(value: number) {
-    if (Number.isInteger(value) && value > 0 && value <= 90) {
+    if (Number.isInteger(value) && value > 0 && value <= MAX_NUMBER) {
       setMaxNumber(value);
     }
   }
@@ -108,7 +109,7 @@ function App() {
                     placeholder="number"
                     disabled={drawnNumbers.size > 0}
                     min={1}
-                    max={90}
+                    max={MAX_NUMBER}
                     value={maxNumber}
                     onChange={(e) => handleMaxNumber(+e.target.value)}
                   />
@@ -119,7 +120,7 @@ function App() {
                       tabIndex={-1}
                       aria-label="Aumentar número máximo"
                       className="flex flex-1 items-center justify-center disabled:opacity-50"
-                      disabled={drawnNumbers.size > 0 || maxNumber >= 90}
+                      disabled={drawnNumbers.size > 0 || maxNumber >= MAX_NUMBER}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => handleMaxNumber(maxNumber + 1)}
                     >
