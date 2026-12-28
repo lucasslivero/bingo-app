@@ -1,8 +1,22 @@
 import { AnimatePresence } from "motion/react";
-import { type Dispatch, memo, type SetStateAction, useEffect, useRef, useState } from "react";
-import { VIDEO_ANIMATION_DURATION } from "@/lib/constants";
-import { cn, speakNumber } from "@/lib/utils";
+import {
+	type Dispatch,
+	lazy,
+	memo,
+	type SetStateAction,
+	Suspense,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+import { BALL_ENTER_DURATION, BALL_EXIT_DURATION, SPIN_ANIMATION_DURATION } from "@/lib/constants";
+import { getLetterForNumber, sleep, speakNumber } from "@/lib/utils";
 import { BingoBall } from "./BingoBall";
+import type { CagePhase } from "./BingoCageScene";
+import { ErrorBoundary } from "./ErrorBoundary";
+
+const BingoCageScene = lazy(() => import("./BingoCageScene"));
 
 type BingoSpin = {
 	spinning: boolean;
@@ -12,56 +26,69 @@ type BingoSpin = {
 };
 
 function BingoCage({ spinning, setSpinning, number, updateDrawnList }: BingoSpin) {
-	const videoRef = useRef<HTMLVideoElement>(null);
-	const [showBall, setShowBall] = useState(false);
+	const audioRef = useRef<HTMLAudioElement>(null);
+	const [drawPhase, setDrawPhase] = useState<CagePhase>("spinning");
+	const [sceneReady, setSceneReady] = useState(false);
+	const handleSceneReady = useCallback(() => setSceneReady(true), []);
+	const handleSceneError = useCallback(() => setSceneReady(false), []);
 
-	async function handleBallAnimationEnd(isExit: boolean) {
-		if (isExit) {
-			setSpinning(false);
-		} else {
-			await speakNumber(number);
-			setShowBall(false);
-		}
-	}
+	const phase = spinning ? drawPhase : "idle";
 
+	// Timers, not the 3D scene, drive the draw: it must finish even if the scene never loads.
 	useEffect(() => {
-		const video = videoRef.current;
-		if (!video) return;
+		if (!spinning) return;
+		const audio = audioRef.current;
+		let cancelled = false;
 
-		video.currentTime = 0;
-		if (!spinning) {
-			video.pause();
-			return;
-		}
+		async function draw() {
+			if (audio) {
+				audio.currentTime = 0;
+				audio.play().catch(() => {
+					// Playback can be blocked; the draw still proceeds without sound.
+				});
+			}
+			await sleep(SPIN_ANIMATION_DURATION);
+			if (cancelled) return;
 
-		video.play().catch(() => {
-			// Autoplay can be blocked; the draw still proceeds without the video.
-		});
-		const timer = setTimeout(() => {
-			setShowBall(true);
+			audio?.pause();
 			updateDrawnList(number);
-			videoRef.current?.pause();
-		}, VIDEO_ANIMATION_DURATION);
+			setDrawPhase("reveal");
+			await sleep(BALL_ENTER_DURATION);
+			if (cancelled) return;
 
-		return () => clearTimeout(timer);
-	}, [spinning, number, updateDrawnList]);
+			await speakNumber(number);
+			if (cancelled) return;
+
+			setDrawPhase("exit");
+			await sleep(BALL_EXIT_DURATION);
+			if (cancelled) return;
+
+			setSpinning(false);
+		}
+		draw();
+
+		return () => {
+			cancelled = true;
+			audio?.pause();
+			setDrawPhase("spinning");
+		};
+	}, [spinning, number, setSpinning, updateDrawnList]);
 
 	return (
-		<div className="relative w-full h-48">
-			<video
-				ref={videoRef}
-				src="bingo-cage.mp4"
-				loop
-				muted={showBall}
-				playsInline
-				className={cn(
-					"w-full h-full object-contain transition-opacity duration-500 opacity-100 rounded-4xl",
-					showBall && "opacity-30",
-				)}
-			/>
+		<div className="relative w-full h-72">
+			{/* biome-ignore lint/a11y/useMediaCaption: sound effect without speech */}
+			<audio ref={audioRef} src="bingo-cage.m4a" loop preload="auto" />
+			<ErrorBoundary onError={handleSceneError}>
+				<Suspense fallback={null}>
+					<BingoCageScene phase={phase} number={number} onReady={handleSceneReady} />
+				</Suspense>
+			</ErrorBoundary>
 			<AnimatePresence>
-				{showBall && <BingoBall endAnimation={handleBallAnimationEnd} number={number} />}
+				{!sceneReady && phase === "reveal" && <BingoBall number={number} />}
 			</AnimatePresence>
+			<span className="sr-only" aria-live="polite">
+				{phase === "reveal" && `${getLetterForNumber(number)} ${number}`}
+			</span>
 		</div>
 	);
 }

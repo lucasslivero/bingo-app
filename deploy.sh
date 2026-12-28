@@ -39,7 +39,7 @@ aws s3 sync dist/assets s3://$BUCKET_NAME/assets \
     --cache-control "public, max-age=31536000, immutable" \
     --exclude "*.map"
 
-# Sync un-hashed files copied from public/ (video, images, logo) with revalidation,
+# Sync un-hashed files copied from public/ (3D model, audio, images, logo) with revalidation,
 # since their names don't change when their content does
 echo -e "${BLUE}Syncing public files to S3...${NC}"
 aws s3 sync dist/ s3://$BUCKET_NAME \

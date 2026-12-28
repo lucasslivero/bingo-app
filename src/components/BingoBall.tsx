@@ -1,25 +1,21 @@
 import { motion } from "motion/react";
+import { BALL_ENTER_DURATION, BALL_EXIT_DURATION } from "@/lib/constants";
 import { getLetterForNumber } from "@/lib/utils";
 
 type BingoBall = {
 	number: number;
-	endAnimation: (isExit: boolean) => void;
 };
 
-export function BingoBall({ number, endAnimation }: BingoBall) {
+/** Flat stand-in for the 3D ball, used when the 3D scene is loading or unavailable. */
+export function BingoBall({ number }: BingoBall) {
 	const letter = getLetterForNumber(number);
-
-	function handleAnimationComplete(defenition: any) {
-		endAnimation(defenition.opacity === 0);
-	}
 
 	return (
 		<motion.div
 			initial={{ opacity: 0, scale: 0 }}
 			animate={{ opacity: 1, scale: 1 }}
-			transition={{ duration: 1, ease: "easeInOut" }}
-			exit={{ opacity: 0, scale: 0 }}
-			onAnimationComplete={handleAnimationComplete}
+			transition={{ duration: BALL_ENTER_DURATION / 1000, ease: "easeInOut" }}
+			exit={{ opacity: 0, scale: 0, transition: { duration: BALL_EXIT_DURATION / 1000 } }}
 			className="inset-0 pointer-events-none items-center justify-center z-50 absolute flex"
 		>
 			<div className="w-60 relative text-center flex justify-center">

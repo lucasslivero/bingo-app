@@ -16,6 +16,7 @@ A modern and interactive application for drawing bingo numbers, built with React
 - **React** - JavaScript library for building user interfaces
 - **Tailwind CSS** - Utility-first CSS framework for styling
 - **shadcn/ui** - Reusable and accessible React components
+- **three.js / React Three Fiber** - 3D bingo cage and drawn ball
 
 ## 🎯 How It Works
 
@@ -75,8 +76,9 @@ Adjust the duration in `src/lib/constants.ts`:
 
 ```javascript
 /* Change these values (in milliseconds) */
-export const VIDEO_ANIMATION_DURATION = 2500;
-export const BALL_ANIMATION_DURATION = 2500;
+export const SPIN_ANIMATION_DURATION = 2500;
+export const BALL_ENTER_DURATION = 1000;
+export const BALL_EXIT_DURATION = 500;
 ```
 
 ## 🤝 Contributing
